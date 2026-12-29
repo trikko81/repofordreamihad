@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#172429" />
+<link rel="icon" href="data:," />
+<title>The Back Corner</title>
+</head>
+<body>
+<canvas id="room" aria-label="First-person classroom"></canvas>
+<div id="dither" aria-hidden="true"></div>
+<div id="reticle" aria-hidden="true" hidden></div>
+<div id="task" hidden><span>CLASSROOM</span><p>Find the highlighted chair.</p></div>
+<button id="interact" hidden></button>
+<button id="phone-shortcut" hidden>Check phone</button>
+<div id="touch" hidden aria-label="Movement controls">
+  <button data-key="KeyW" aria-label="Move forward">▲</button>
+  <button data-key="KeyA" aria-label="Move left">◀</button>
+  <button data-key="KeyS" aria-label="Move backward">▼</button>
+  <button data-key="KeyD" aria-label="Move right">▶</button>
+</div>
+<section id="entrance" class="overlay">
+  <div class="intro">
+    <p class="eyebrow">A seventh-grade memory</p>
+    <h1>The Back<br>Corner</h1>
+    <p>Walk into the classroom and find your seat across from your friend.</p>
+    <button id="enter" autofocus>Enter the classroom</button>
+    <small>WASD to walk · Mouse to look · E to interact</small>
+  </div>
+</section>
+<dialog id="chromebook" aria-labelledby="game-title">
+  <div class="screen-head"><span>CHROMEBOOK</span><button data-close>Back to classroom</button></div>
+  <div class="game-preview">
+    <div class="orbit"></div><div class="planet"></div>
+    <div class="game-copy"><p class="eyebrow">Game on the screen · Placeholder</p><h2 id="game-title">Quiet Orbit</h2></div>
+  </div>
+</dialog>
+<dialog id="phone" aria-labelledby="phone-title">
+  <div class="screen-head"><h2 id="phone-title">Messages</h2><button data-close>Back</button></div>
+  <p>The dream messages will go here.</p>
+</dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
