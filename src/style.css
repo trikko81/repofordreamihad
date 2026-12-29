@@ -3,7 +3,7 @@
 [hidden]{display:none!important}
 body{margin:0;overflow:hidden}button{font:inherit;cursor:pointer;color:inherit}
 #room{display:block;width:100vw;height:100dvh;image-rendering:pixelated;touch-action:none;outline:none}
-#dither{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(ellipse at center,transparent 56%,#2d302d38 100%),repeating-conic-gradient(#25303324 0% 25%,transparent 0% 50%);background-size:100% 100%,4px 4px;opacity:.38}
+#dither{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(ellipse at center,transparent 56%,#2d302d38 100%),repeating-conic-gradient(#25303324 0% 25%,transparent 0% 50%);background-size:100% 100%,3px 3px;opacity:.22}
 .overlay{position:fixed;inset:0;display:grid;align-items:center;padding:clamp(1.5rem,8vw,8rem);background:linear-gradient(90deg,#152328f2,#152328bd 34%,#1523280a 90%)}
 .intro{max-width:29rem}
 .eyebrow,#task span,.screen-head span{font:700 .75rem/1.5 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}

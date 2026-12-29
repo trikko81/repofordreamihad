@@ -49,12 +49,17 @@ function start() {
   camera.ellipsoid = new Vector3(.26,.74,.26);
   camera.ellipsoidOffset = new Vector3(0,-.55,0);
   camera.checkCollisions = true;
-  const { actors, hinge, devices } = buildRoom(scene);
+  const { friendsReady, hinge, devices } = buildRoom(scene, reducedMotion);
+  enter.disabled = true;
+  friendsReady.then(() => { enter.disabled = false; }).catch((error) => {
+    console.error(error);
+    entrance.querySelector('p:not(.eyebrow)').textContent = 'Could not load the two character models. Reload the page to try again.';
+  });
 
   function resize() {
     const height = Math.max(1,canvas.clientHeight);
     const width = Math.max(1,canvas.clientWidth);
-    const scale = Math.max(width/602,height/378,1);
+    const scale = Math.max(width/904,height/566,1);
     engine.setSize(Math.round(width/scale), Math.round(height/scale), true);
   }
   resize();
@@ -171,18 +176,13 @@ function start() {
 
   engine.runRenderLoop(()=>{
     const dt=Math.min(.045,engine.getDeltaTime()/1000);time+=dt;
-    if(!reducedMotion)for(const {top,phase} of actors){
-      top.rotation.x=Math.sin(time*1.32+phase)*.029;
-      top.rotation.z=Math.cos(time*.92+phase)*.014;
-      top.position.y=.58+Math.sin(time*1.55+phase)*.009;
-    }
     if(opening){
       const f=Math.min(1,(time-lidStart)/.68);
       hinge.rotation.x=-1.56+1.78*(f*f*(3-2*f));
       if(f===1){opening=false;opened=true;showDevice('chromebook');}
     }
     if(active&&!dialog&&!opening){
-      phoneShortcut.hidden=!opened||Vector3.Distance(camera.position,devices.phone)>2.1;
+      phoneShortcut.hidden=!opened||Math.min(Vector3.Distance(camera.position,devices.phone),Vector3.Distance(camera.position,devices.chromebook))>2.45;
       const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
       const strafe=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
       camera.rotation.y+=(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')))*dt*1.7;

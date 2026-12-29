@@ -9,8 +9,12 @@ import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
+import { ImportMeshAsync } from '@babylonjs/core/Loading/sceneLoader';
+import { registerBuiltInLoaders } from '@babylonjs/loaders/dynamic';
 
-export function buildRoom(scene) {
+registerBuiltInLoaders();
+
+export function buildRoom(scene, reducedMotion) {
   function material(name, color, emission = 0) {
     const item = new StandardMaterial(name, scene);
     item.diffuseColor = Color3.FromHexString(color);
@@ -161,44 +165,27 @@ export function buildRoom(scene) {
   group(3.23,-4.02);
   const targetChair=chair(3.03,-4.98,0,true);
   chair(3.03,-3.08,Math.PI);
-  chair(4.54,-3.99,-Math.PI/2);
+  chair(4.13,-4.69,-1.19);
   const tape=material('gold floor marker','#e5be60',.24);
   for(const dx of [-.36,.36])box('seat marker',3.03+dx,.018,-5.03,.037,.03,.69,tape);
   box('seat marker',3.03,.018,-5.375,.75,.03,.037,tape);
 
-  const actors=[];
-  function person(x,z,angle,stocky){
-    const body=new TransformNode(stocky?'stocky placeholder':'slim placeholder',scene);
-    body.position.set(x,0,z);body.rotation.y=angle;
-    const top=new TransformNode('idle upper body',scene);top.parent=body;top.position.y=.58;
-    const skin=material('placeholder skin',stocky?'#b78769':'#caa386'),shirt=stocky?m.red:m.blueChair;
-    const hair=material('placeholder hair',stocky?'#473630':'#564033');
-    const faceShadow=material('face shadow',stocky?'#99674f':'#aa7c65');
-    const w=stocky?.51:.34, h=stocky?.37:.49, head=stocky?.285:.248;
-    oval('rounded torso',0,h*.46,-.085,w,h,.32,shirt,top);
-    oval('neck',0,h-.002,-.069,.125,.12,.135,skin,top);
-    oval('human face',0,h+.145,-.04,head,.294,.245,skin,top).convertToFlatShadedMesh();
-    oval('jaw',0,h+.071,-.004,stocky?.215:.176,.134,.177,skin,top);
-    oval('nose',0,h+.141,.082,stocky?.051:.044,.073,.056,skin,top);
-    oval('mouth',0,h+.079,.078,stocky?.083:.068,.015,.014,faceShadow,top);
-    oval('hair crown',0,h+.247,-.062,head+.025,stocky?.126:.155,.243,hair,top).convertToFlatShadedMesh();
-    oval('hair at nape',0,h+.179,-.121,head*.92,.167,.133,hair,top);
-    const fringe=oval('side-swept hair',stocky?-.044:.035,h+.238,.039,head*.69,.065,.12,hair,top);
-    fringe.rotation.z=stocky?-.13:.25;
-    for(const s of [-1,1]){
-      oval('ear',s*(head*.473),h+.143,-.048,.039,.076,.043,skin,top);
-      oval('eyebrow',s*.053,h+.186,.066,.054,.016,.015,hair,top);
-      oval('eye',s*.053,h+.163,.074,.041,.022,.022,m.keys,top);
-      oval('seated thigh',s*.115,.495,.096,.179,.167,.45,m.metal,body);
-      oval('seated shin',s*.115,.27,.272,.147,.393,.16,m.metal,body);
-      oval('shoe',s*.115,.085,.339,.167,.124,.26,m.keys,body);
-      const arm=oval('sleeve',s*(w/2-.012),h*.58,.007,.141,.245,.145,shirt,top);arm.rotation.x=-.39;
-      const armrest=oval('forearm',s*(w/2-.006),.255,.167,.101,.097,.29,skin,top);armrest.rotation.x=-.15;
+  async function seatedFriend(name,x,z,yaw) {
+    const anchor=new TransformNode(name+' seat',scene);
+    anchor.position.set(x,0,z);
+    anchor.rotation.y=yaw;
+    const loaded=await ImportMeshAsync(import.meta.env.BASE_URL+'models/'+name+'.glb',scene);
+    loaded.meshes[0].parent=anchor;
+    for(const mesh of loaded.meshes) mesh.isPickable=false;
+    for(const idle of loaded.animationGroups) {
+      idle.start(!reducedMotion, name==='lenny'?.89:1);
+      if(reducedMotion) idle.pause();
     }
-    actors.push({top,phase:stocky?.7:2.4});
   }
-  person(3.03,-3.08,Math.PI,true);person(4.54,-3.99,-Math.PI/2,false);
-
+  const friendsReady=Promise.all([
+    seatedFriend('lenny',3.03,-3.08,Math.PI),
+    seatedFriend('blake',4.13,-4.69,-1.19),
+  ]);
   box('Chromebook base',3.02,.842,-4.32,.49,.041,.335,m.charcoal);
   box('Chromebook keyboard',3.02,.866,-4.327,.395,.009,.21,m.keys);
   const hinge=new TransformNode('Chromebook hinge',scene);hinge.position.set(3.02,.865,-4.172);hinge.rotation.x=-1.56;
@@ -207,5 +194,5 @@ export function buildRoom(scene) {
   box('phone case',3.46,.845,-4.35,.124,.049,.215,m.keys);
   box('phone dark glass',3.46,.872,-4.35,.107,.005,.188,m.charcoal);
   box('notebook',2.43,.837,-4.22,.24,.026,.31,m.red);
-  return { actors, hinge, targetChair, devices:{ chromebook:new Vector3(3.02,.96,-4.31), phone:new Vector3(3.46,.87,-4.35) } };
+  return { friendsReady, hinge, targetChair, devices:{ chromebook:new Vector3(3.02,.96,-4.31), phone:new Vector3(3.46,.87,-4.35) } };
 }
