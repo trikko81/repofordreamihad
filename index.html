@@ -1,45 +1,66 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#172429" />
-<link rel="icon" href="data:," />
-<title>The Back Corner</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>38:00</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css?v=4" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
-<canvas id="room" aria-label="First-person classroom"></canvas>
-<div id="dither" aria-hidden="true"></div>
-<div id="reticle" aria-hidden="true" hidden></div>
-<div id="task" hidden><span>CLASSROOM</span><p>Find the highlighted chair.</p></div>
-<button id="interact" hidden></button>
-<button id="phone-shortcut" hidden>Check phone</button>
-<div id="touch" hidden aria-label="Movement controls">
-  <button data-key="KeyW" aria-label="Move forward">▲</button>
-  <button data-key="KeyA" aria-label="Move left">◀</button>
-  <button data-key="KeyS" aria-label="Move backward">▼</button>
-  <button data-key="KeyD" aria-label="Move right">▶</button>
-</div>
-<section id="entrance" class="overlay">
-  <div class="intro">
-    <p class="eyebrow">A seventh-grade memory</p>
-    <h1>The Back<br>Corner</h1>
-    <p>Walk into the classroom and find your seat across from your friend.</p>
-    <button id="enter" autofocus>Enter the classroom</button>
-    <small>WASD to walk · Mouse to look · E to interact</small>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Subtle atmospheric vignette & film grain -->
+  <div id="vignette"></div>
+  <div id="grain"></div>
+
+  <!-- Minimal HUD -->
+  <div id="hud">
+    <div id="hud-top-center">
+      <div id="timer-display" class="danger-time">38:00</div>
+    </div>
+
+    <div id="hud-bottom-left" class="desktop-only">
+      <div>W &nbsp;&nbsp;&nbsp;&nbsp;- Swim</div>
+      <div>Mouse - Look</div>
+    </div>
+
+    <div id="hud-bottom-right">
+      <div>Leaves will crumble over time...</div>
+    </div>
   </div>
-</section>
-<dialog id="chromebook" aria-labelledby="game-title">
-  <div class="screen-head"><span>CHROMEBOOK</span><button data-close>Back to classroom</button></div>
-  <div class="game-preview">
-    <div class="orbit"></div><div class="planet"></div>
-    <div class="game-copy"><p class="eyebrow">Game on the screen · Placeholder</p><h2 id="game-title">Quiet Orbit</h2></div>
+
+  <!-- Mobile Multi-Touch Controls (shown automatically on touch devices) -->
+  <div id="mobile-controls" aria-label="Mobile controls">
+    <button id="mobile-mute-btn" type="button" aria-label="Toggle audio">AUDIO</button>
+    <button id="mobile-swim-btn" type="button" aria-label="Hold to swim">
+      <span>SWIM</span>
+    </button>
+    <div id="mobile-look-hint">DRAG TO STEER</div>
   </div>
-</dialog>
-<dialog id="phone" aria-labelledby="phone-title">
-  <div class="screen-head"><h2 id="phone-title">Messages</h2><button data-close>Back</button></div>
-  <p>The dream messages will go here.</p>
-</dialog>
-<script type="module" src="/src/main.js"></script>
+
+  <!-- Minimalist Loading Screen: just a red progress line from left to right -->
+  <div id="loading-screen" class="visible" aria-label="Loading">
+    <div id="loading-track">
+      <div id="loading-bar"></div>
+    </div>
+  </div>
+
+  <!-- Pure Blackout Screen on Loss (00:00) -->
+  <div id="blackout"></div>
+
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -1,0 +1,259 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #060a09;
+  color: rgba(224, 232, 226, 0.88);
+  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#game-canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  touch-action: none;
+}
+
+/* Dark moody vignette */
+#vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 48%,
+    rgba(3, 7, 6, 0.52) 82%,
+    rgba(2, 5, 4, 0.82) 100%
+  );
+  z-index: 2;
+}
+
+/* Subtle film grain */
+#grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  z-index: 3;
+  background-image: radial-gradient(rgba(220, 240, 232, 0.45) 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
+}
+
+/* HUD */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  padding: 24px 32px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85), 0 0 14px rgba(0, 0, 0, 0.6);
+  letter-spacing: 0.04em;
+}
+
+#hud-top-center {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+#timer-display {
+  font-size: clamp(26px, 2.8vw, 40px);
+  letter-spacing: 0.10em;
+  color: #cf3535;
+  text-shadow: 0 0 12px rgba(207, 53, 53, 0.65), 0 1px 5px rgba(0, 0, 0, 0.95);
+}
+
+#hud-top-right {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  font-size: clamp(14px, 1.25vw, 19px);
+  color: rgba(215, 224, 218, 0.82);
+}
+
+#hud-bottom-left {
+  position: absolute;
+  bottom: 24px;
+  left: 28px;
+  font-size: clamp(13px, 1.15vw, 17px);
+  line-height: 1.55;
+  color: rgba(215, 224, 218, 0.82);
+}
+
+#hud-bottom-right {
+  position: absolute;
+  bottom: 24px;
+  right: 32px;
+  text-align: right;
+  font-size: clamp(13px, 1.15vw, 17px);
+  line-height: 1.55;
+  color: rgba(215, 224, 218, 0.82);
+}
+
+.danger-time {
+  color: #cf3535;
+  text-shadow: 0 0 10px rgba(207, 53, 53, 0.55), 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* Minimalist Loading Screen — pure dark backdrop with a single red line filling left to right */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #040706;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease;
+}
+
+#loading-screen.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#loading-track {
+  position: relative;
+  width: 100vw;
+  height: 2px;
+  background: rgba(207, 53, 53, 0.14);
+  overflow: hidden;
+}
+
+#loading-bar {
+  width: 100%;
+  height: 100%;
+  background: #cf3535;
+  box-shadow: 0 0 12px rgba(207, 53, 53, 0.85), 0 0 24px rgba(207, 53, 53, 0.45);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.12s linear;
+}
+
+/* Pure black loss screen */
+#blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+#blackout.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Mobile Controls (hidden on desktop mouse/keyboard) */
+.mobile-only {
+  display: none;
+}
+
+#mobile-controls {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+
+body.is-touch .desktop-only {
+  display: none;
+}
+
+body.is-touch .mobile-only {
+  display: block;
+}
+
+body.is-touch #mobile-controls {
+  display: block;
+}
+
+#mobile-swim-btn {
+  position: absolute;
+  left: max(22px, env(safe-area-inset-left));
+  bottom: max(26px, env(safe-area-inset-bottom));
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(176, 206, 196, 0.42);
+  background: radial-gradient(circle, rgba(22, 40, 36, 0.58) 0%, rgba(10, 18, 17, 0.78) 100%);
+  color: rgba(226, 238, 233, 0.88);
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+#mobile-swim-btn.pressed {
+  transform: scale(0.94);
+  border-color: rgba(196, 236, 222, 0.85);
+  background: radial-gradient(circle, rgba(46, 86, 78, 0.75) 0%, rgba(16, 32, 29, 0.88) 100%);
+  box-shadow: 0 0 26px rgba(136, 200, 185, 0.32);
+}
+
+#mobile-mute-btn {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(18px, env(safe-area-inset-left));
+  padding: 7px 12px;
+  border: 1px solid rgba(168, 194, 186, 0.32);
+  background: rgba(10, 18, 17, 0.65);
+  color: rgba(215, 228, 222, 0.82);
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#mobile-mute-btn.muted {
+  opacity: 0.48;
+  text-decoration: line-through;
+}
+
+#mobile-look-hint {
+  position: absolute;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(54px, env(safe-area-inset-bottom));
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: rgba(200, 216, 210, 0.45);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  #hud-bottom-right {
+    bottom: max(18px, env(safe-area-inset-bottom));
+    right: 16px;
+    font-size: 11px;
+  }
+}
